@@ -36,29 +36,38 @@ function useShadowTexture() {
 }
 
 /** Glossy black planar mirror (real re-rendered reflection) with soft contact shadows. */
-export default function ReflectiveFloor() {
+export default function ReflectiveFloor({ resolution = 256, blur = [0, 0] }) {
   const noise = useNoiseTexture()
   const shadow = useShadowTexture()
+  const useBlur = blur[0] > 0 || blur[1] > 0
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position-y={0}>
         <planeGeometry args={[400, 400]} />
-        <MeshReflectorMaterial
-          resolution={1024}
-          blur={[160, 40]}
-          mixBlur={0.25}
-          mixStrength={62}
-          mixContrast={1.05}
-          mirror={0.97}
-          depthScale={0.35}
-          minDepthThreshold={0.35}
-          maxDepthThreshold={1.6}
-          distortion={0.06}
-          distortionMap={noise}
-          color="#1a1418"
-          metalness={0}
-          roughness={0.75}
-        />
+        {resolution > 0 ? (
+          <MeshReflectorMaterial
+            resolution={resolution}
+            blur={blur}
+            mixBlur={useBlur ? 0.25 : 0}
+            mixStrength={52}
+            mixContrast={1.05}
+            mirror={0.94}
+            depthScale={0.3}
+            minDepthThreshold={0.35}
+            maxDepthThreshold={1.6}
+            distortion={0.04}
+            distortionMap={noise}
+            color="#1a1418"
+            metalness={0}
+            roughness={0.75}
+          />
+        ) : (
+          <meshStandardMaterial
+            color="#120c10"
+            metalness={0.75}
+            roughness={0.22}
+          />
+        )}
       </mesh>
       {/* contact shadows: tight at the stem's foot, broad and faint under the bloom */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.004, 0]} renderOrder={0}>

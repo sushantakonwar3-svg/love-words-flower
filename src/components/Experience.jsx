@@ -20,7 +20,7 @@ function Lighting() {
   )
 }
 
-export default function Experience({ atlas, flower, playId }) {
+export default function Experience({ atlas, flower, playId, preset }) {
   const [free, setFree] = useState(false)
   const uniforms = useMemo(
     () => ({
@@ -55,12 +55,12 @@ export default function Experience({ atlas, flower, playId }) {
       <color attach="background" args={['#070306']} />
       <fogExp2 attach="fog" args={['#070306', 0.03]} />
       <Lighting />
-      <TypographyFlower atlas={atlas} flower={flower} uniforms={uniforms} />
-      <ParticleSystem uniforms={uniforms} />
-      <ReflectiveFloor />
+      <TypographyFlower atlas={atlas} flower={flower} uniforms={uniforms} segments={preset.segments} glowPass={preset.glowPass} />
+      <ParticleSystem uniforms={uniforms} count={preset.dust} />
+      <ReflectiveFloor resolution={preset.reflectorRes} blur={preset.reflectorBlur} />
       <CameraController cam={cam} uniforms={uniforms} free={free} />
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.2} intensity={0.35} radius={0.6} />
+      <EffectComposer multisampling={preset.msaa}>
+        {preset.bloom ? <Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.2} intensity={0.35} radius={0.6} /> : <></>}
         <Vignette eskil={false} offset={0.3} darkness={0.6} />
       </EffectComposer>
     </>

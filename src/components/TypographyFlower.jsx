@@ -6,9 +6,9 @@ import { solidVertex, solidFragment, glowVertex, glowFragment } from '../shaders
  * The whole flower — stem, leaves, sepals, every petal and the spiral centre — is one
  * InstancedBufferGeometry of sentence quads, drawn in two passes. No flower mesh exists.
  */
-export default function TypographyFlower({ atlas, flower, uniforms }) {
+export default function TypographyFlower({ atlas, flower, uniforms, segments = 4, glowPass = true }) {
   const geometry = useMemo(() => {
-    const base = new THREE.PlaneGeometry(1, 1, 8, 1)
+    const base = new THREE.PlaneGeometry(1, 1, segments, 1)
     const g = new THREE.InstancedBufferGeometry()
     g.index = base.index
     g.setAttribute('position', base.getAttribute('position'))
@@ -19,23 +19,25 @@ export default function TypographyFlower({ atlas, flower, uniforms }) {
     }
     g.instanceCount = flower.count
     return g
-  }, [flower])
+  }, [flower, segments])
 
   const [solid, glow] = useMemo(() => {
     const u = { ...uniforms, uMap: { value: atlas.texture }, uAtlasSize: { value: new THREE.Vector2(atlas.canvas.width, atlas.canvas.height) } }
     return [
       new THREE.ShaderMaterial({ uniforms: u, vertexShader: solidVertex, fragmentShader: solidFragment, side: THREE.DoubleSide, alphaToCoverage: true }),
-      new THREE.ShaderMaterial({
-        uniforms: u, vertexShader: glowVertex, fragmentShader: glowFragment, side: THREE.DoubleSide,
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      }),
+      glowPass
+        ? new THREE.ShaderMaterial({
+            uniforms: u, vertexShader: glowVertex, fragmentShader: glowFragment, side: THREE.DoubleSide,
+            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          })
+        : null,
     ]
-  }, [uniforms, atlas])
+  }, [uniforms, atlas, glowPass])
 
   return (
     <group>
       <mesh geometry={geometry} material={solid} frustumCulled={false} renderOrder={1} />
-      <mesh geometry={geometry} material={glow} frustumCulled={false} renderOrder={2} />
+      {glow && <mesh geometry={geometry} material={glow} frustumCulled={false} renderOrder={2} />}
     </group>
   )
 }
